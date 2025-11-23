@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getMenuData, saveMenuData, addMenuItem } from '@/lib/data-store';
-import { fetchMenuFromUber, isUberAPIConfigured } from '@/lib/uber-client';
+import { fetchMenuFromUber, isUberAPIConfigured, addMenuItemToUber } from '@/lib/uber-client';
 import { MenuItem } from '@/lib/types';
 
 export async function GET() {
@@ -52,6 +52,11 @@ export async function POST(request: NextRequest) {
 
         // Add to local storage
         const item = await addMenuItem(newItem);
+
+        // Sync with Uber (or Mock in Demo Mode)
+        if (isUberAPIConfigured()) {
+            await addMenuItemToUber(newItem);
+        }
 
         return NextResponse.json(item, { status: 201 });
     } catch (error) {

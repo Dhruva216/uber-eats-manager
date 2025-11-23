@@ -1,12 +1,19 @@
 import { Store, MenuItem, Order } from './types';
+import { EatsService } from './eats-mock';
+import { requestLogger } from './request-logger';
 
-const UBER_API_BASE = 'https://api.uber.com/v2/eats';
+// Uber API endpoints
+// For testing, we use the Sandbox API. 
+// IMPORTANT: You must use PRODUCTION Client ID and Secret to authenticate, 
+// even when using the Sandbox API endpoint.
+const UBER_API_BASE = 'https://sandbox-api.uber.com/v2/eats';
 const UBER_AUTH_BASE = 'https://login.uber.com/oauth/v2/token';
 
 // Environment variables
 const CLIENT_ID = process.env.UBER_CLIENT_ID;
 const CLIENT_SECRET = process.env.UBER_CLIENT_SECRET;
 const STORE_ID = process.env.UBER_STORE_ID;
+const DEMO_MODE = process.env.DEMO_MODE === 'true';
 
 // Token cache (in-memory, resets on server restart)
 let cachedToken: { token: string; expiresAt: number } | null = null;
@@ -15,6 +22,10 @@ let cachedToken: { token: string; expiresAt: number } | null = null;
  * Check if Uber API credentials are configured
  */
 export function isUberAPIConfigured(): boolean {
+    if (DEMO_MODE) {
+        console.log('[Uber API] 🎭 DEMO MODE ENABLED: Skipping configuration check');
+        return true;
+    }
     const isConfigured = !!(CLIENT_ID && CLIENT_SECRET && STORE_ID);
     console.log('[Uber API] Configuration check:', {
         isConfigured,
@@ -29,6 +40,10 @@ export function isUberAPIConfigured(): boolean {
  * Get OAuth access token for Uber API
  */
 async function getAccessToken(): Promise<string> {
+    if (DEMO_MODE) {
+        return 'mock_token';
+    }
+
     if (!CLIENT_ID || !CLIENT_SECRET) {
         throw new Error('Uber API credentials not configured');
     }
@@ -46,12 +61,13 @@ async function getAccessToken(): Promise<string> {
                 client_id: CLIENT_ID,
                 client_secret: CLIENT_SECRET,
                 grant_type: 'client_credentials',
-                scope: 'eats.store eats.order eats.menu'
+                scope: 'eats.store eats.order'  // Removed eats.menu as it may not be enabled
             })
         });
 
         if (!response.ok) {
             const errorText = await response.text();
+            console.error('[Uber API] ❌ OAuth Error Details:', errorText);
             throw new Error(`OAuth failed: ${response.status} - ${errorText}`);
         }
 
@@ -75,6 +91,13 @@ async function getAccessToken(): Promise<string> {
  * Fetch store details from Uber API
  */
 export async function fetchStoreFromUber(): Promise<Store | null> {
+    if (DEMO_MODE) {
+        console.log('[Uber API] 🎭 DEMO MODE: Returning mock store data');
+        const data = await EatsService.getStore();
+        requestLogger.addLog('GET', `/stores/${STORE_ID || 'store_123'}`, undefined, 200, data);
+        return data;
+    }
+
     if (!isUberAPIConfigured()) {
         console.log('[Uber API] ⚠️  fetchStoreFromUber: Not configured, returning null');
         return null;
@@ -117,6 +140,13 @@ export async function fetchStoreFromUber(): Promise<Store | null> {
  * Update store status in Uber API
  */
 export async function updateStoreStatusInUber(status: 'ONLINE' | 'OFFLINE' | 'PAUSED'): Promise<boolean> {
+    if (DEMO_MODE) {
+        console.log('[Uber API] 🎭 DEMO MODE: Mocking store status update to', status);
+        await EatsService.toggleStoreStatus(); // Simple toggle for mock
+        requestLogger.addLog('POST', `/stores/${STORE_ID || 'store_123'}/status`, { status }, 200, { success: true });
+        return true;
+    }
+
     if (!isUberAPIConfigured()) {
         console.log('[Uber API] ⚠️  updateStoreStatusInUber: Not configured, returning false');
         return false;
@@ -152,6 +182,13 @@ export async function updateStoreStatusInUber(status: 'ONLINE' | 'OFFLINE' | 'PA
  * Fetch orders from Uber API
  */
 export async function fetchOrdersFromUber(): Promise<Order[] | null> {
+    if (DEMO_MODE) {
+        console.log('[Uber API] 🎭 DEMO MODE: Returning mock orders');
+        const data = await EatsService.getOrders();
+        requestLogger.addLog('GET', `/stores/${STORE_ID || 'store_123'}/created-orders`, undefined, 200, { orders: data });
+        return data;
+    }
+
     if (!isUberAPIConfigured()) {
         console.log('[Uber API] ⚠️  fetchOrdersFromUber: Not configured, returning null');
         return null;
@@ -203,6 +240,13 @@ export async function fetchOrdersFromUber(): Promise<Order[] | null> {
  * Update order status in Uber API
  */
 export async function updateOrderStatusInUber(orderId: string, status: Order['status']): Promise<boolean> {
+    if (DEMO_MODE) {
+        console.log('[Uber API] 🎭 DEMO MODE: Mocking order status update', orderId, status);
+        await EatsService.updateOrderStatus(orderId, status);
+        requestLogger.addLog('POST', `/orders/${orderId}/status`, { status }, 200, { success: true });
+        return true;
+    }
+
     if (!isUberAPIConfigured()) {
         console.log('[Uber API] ⚠️  updateOrderStatusInUber: Not configured, returning false');
         return false;
@@ -238,6 +282,13 @@ export async function updateOrderStatusInUber(orderId: string, status: Order['st
  * Fetch menu items from Uber API
  */
 export async function fetchMenuFromUber(): Promise<MenuItem[] | null> {
+    if (DEMO_MODE) {
+        console.log('[Uber API] 🎭 DEMO MODE: Returning mock menu');
+        const data = await EatsService.getMenu();
+        requestLogger.addLog('GET', `/stores/${STORE_ID || 'store_123'}/menus`, undefined, 200, { menus: data });
+        return data;
+    }
+
     if (!isUberAPIConfigured()) {
         console.log('[Uber API] ⚠️  fetchMenuFromUber: Not configured, returning null');
         return null;
@@ -299,6 +350,13 @@ export async function fetchMenuFromUber(): Promise<MenuItem[] | null> {
  * Update menu item availability in Uber API
  */
 export async function updateMenuItemInUber(itemId: string, updates: Partial<MenuItem>): Promise<boolean> {
+    if (DEMO_MODE) {
+        console.log('[Uber API] 🎭 DEMO MODE: Mocking menu item update', itemId);
+        await EatsService.updateItem(itemId, updates);
+        requestLogger.addLog('PATCH', `/stores/${STORE_ID || 'store_123'}/menus/items/${itemId}`, updates, 200, { success: true });
+        return true;
+    }
+
     if (!isUberAPIConfigured()) {
         console.log('[Uber API] ⚠️  updateMenuItemInUber: Not configured, returning false');
         return false;
@@ -331,4 +389,26 @@ export async function updateMenuItemInUber(itemId: string, updates: Partial<Menu
         console.error('[Uber API] ❌ Error updating menu item in Uber:', error);
         return false;
     }
+}
+
+/**
+ * Add a new menu item to Uber API
+ */
+export async function addMenuItemToUber(item: MenuItem): Promise<boolean> {
+    if (DEMO_MODE) {
+        console.log('[Uber API] 🎭 DEMO MODE: Mocking add menu item', item.name);
+        await EatsService.addMenuItem(item);
+        requestLogger.addLog('POST', `/stores/${STORE_ID || 'store_123'}/menus/items`, item, 201, { success: true, id: item.id });
+        return true;
+    }
+
+    if (!isUberAPIConfigured()) {
+        console.log('[Uber API] ⚠️  addMenuItemToUber: Not configured, returning false');
+        return false;
+    }
+
+    // Note: Real Uber Eats API typically requires uploading the full menu structure.
+    // For this demo, we'll just log that it's not fully implemented for production.
+    console.log('[Uber API] ⚠️  addMenuItemToUber: Full menu upload not implemented for production');
+    return false;
 }

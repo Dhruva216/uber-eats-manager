@@ -106,5 +106,21 @@ export const EatsService = {
             return { ...order };
         }
         throw new Error('Order not found');
+    },
+
+    addMenuItem: async (item: MenuItem): Promise<MenuItem> => {
+        await new Promise(resolve => setTimeout(resolve, 500));
+        menuItems.push(item);
+        return item;
+    },
+
+    updateItem: async (itemId: string, updates: Partial<MenuItem>): Promise<MenuItem> => {
+        await new Promise(resolve => setTimeout(resolve, 300));
+        const index = menuItems.findIndex(i => i.id === itemId);
+        if (index !== -1) {
+            menuItems[index] = { ...menuItems[index], ...updates };
+            return { ...menuItems[index] };
+        }
+        throw new Error('Item not found');
     }
 };

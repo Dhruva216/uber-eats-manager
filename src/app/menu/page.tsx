@@ -4,12 +4,14 @@ import { useEffect, useState } from 'react';
 import { MenuItem } from '@/lib/types';
 import { Search, Edit2, Power, Plus } from 'lucide-react';
 import AddMenuItemForm from '@/components/AddMenuItemForm';
+import EditMenuItemForm from '@/components/EditMenuItemForm';
 
 export default function MenuPage() {
     const [items, setItems] = useState<MenuItem[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
     const [showAddForm, setShowAddForm] = useState(false);
+    const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
 
     useEffect(() => {
         loadMenu();
@@ -87,7 +89,13 @@ export default function MenuPage() {
                         <div key={item.id} className="glass-panel p-6 flex justify-between items-center group">
                             <div className="flex items-start gap-4">
                                 {/* Placeholder for item image */}
-                                <div className="w-16 h-16 rounded-lg bg-white/10 flex-shrink-0" />
+                                <div className="w-16 h-16 rounded-lg bg-white/10 flex-shrink-0 overflow-hidden">
+                                    {item.image_url ? (
+                                        <img src={item.image_url} alt={item.name} className="w-full h-full object-cover" />
+                                    ) : (
+                                        <div className="w-full h-full bg-gray-700" />
+                                    )}
+                                </div>
 
                                 <div>
                                     <div className="flex items-center gap-2">
@@ -113,7 +121,10 @@ export default function MenuPage() {
                                     {item.is_available ? 'Available' : 'Sold Out'}
                                 </button>
 
-                                <button className="p-2 rounded-lg hover:bg-white/10 text-gray-400 hover:text-white transition-colors">
+                                <button
+                                    onClick={() => setEditingItem(item)}
+                                    className="p-2 rounded-lg hover:bg-white/10 text-gray-400 hover:text-white transition-colors"
+                                >
                                     <Edit2 size={18} />
                                 </button>
                             </div>
@@ -125,6 +136,13 @@ export default function MenuPage() {
             <AddMenuItemForm
                 isOpen={showAddForm}
                 onClose={() => setShowAddForm(false)}
+                onSuccess={loadMenu}
+            />
+
+            <EditMenuItemForm
+                isOpen={!!editingItem}
+                item={editingItem}
+                onClose={() => setEditingItem(null)}
                 onSuccess={loadMenu}
             />
         </div>

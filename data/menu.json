@@ -3,10 +3,10 @@
     "id": "item_1",
     "name": "Classic Cheeseburger",
     "description": "Angus beef patty, cheddar cheese, lettuce, tomato, special sauce.",
-    "price": 12.99,
+    "price": 12,
     "currency": "USD",
     "category": "Burgers",
-    "is_available": false,
+    "is_available": true,
     "image_url": ""
   },
   {
@@ -16,8 +16,7 @@
     "price": 6.99,
     "currency": "USD",
     "category": "Sides",
-    "is_available": true,
-    "image_url": ""
+    "is_available": true
   },
   {
     "id": "item_3",
@@ -26,17 +25,6 @@
     "price": 5.99,
     "currency": "USD",
     "category": "Drinks",
-    "is_available": true,
-    "image_url": ""
-  },
-  {
-    "id": "item_1763850915580",
-    "name": "dosa",
-    "description": "dosa",
-    "price": 12,
-    "currency": "USD",
-    "category": "Burgers",
-    "is_available": true,
-    "image_url": ""
+    "is_available": false
   }
 ]

@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   description: "Restaurant Management Dashboard",
 };
 
+import ApiLogger from '@/components/ApiLogger';
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -22,6 +24,7 @@ export default function RootLayout({
         <main className="min-h-[calc(100vh-64px)]">
           {children}
         </main>
+        <ApiLogger />
       </body>
     </html>
   );
