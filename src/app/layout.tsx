@@ -6,7 +6,7 @@ import Navbar from "@/components/Navbar";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Uber Eats Manager",
+  title: "Food Fuse",
   description: "Restaurant Management Dashboard",
 };
 

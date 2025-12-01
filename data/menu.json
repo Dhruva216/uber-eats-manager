@@ -3,7 +3,7 @@
     "id": "item_1",
     "name": "Classic Cheeseburger",
     "description": "Angus beef patty, cheddar cheese, lettuce, tomato, special sauce.",
-    "price": 12,
+    "price": 14,
     "currency": "USD",
     "category": "Burgers",
     "is_available": true,

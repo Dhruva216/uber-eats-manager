@@ -10,7 +10,7 @@ export default function Navbar() {
                         <div className="w-8 h-8 bg-green-500 text-black rounded-lg flex items-center justify-center">
                             <Store size={20} />
                         </div>
-                        <span>Eats Manager</span>
+                        <span>Food Fuse</span>
                     </Link>
 
                     <div className="hidden md:flex items-center gap-6 text-sm font-medium text-gray-400">
